@@ -12,6 +12,7 @@ vllm_() { # weights kv draft_tokens
     --language-model-only --kv-cache-dtype "$2" --attention-config.indexer_kv_dtype "${IDX:-fp8}" \
     --reasoning-parser qwen4 "${spec[@]}" ${EXTRA:-}; }
 sgl_() { # extra args
+  export PATH="$ROOT/sglang/bin:$PATH"  # ninja
   exec sglang/bin/python -m sglang.launch_server --model-path "$M/nvfp4" --served-model-name qwen4 --host 127.0.0.1 --port 8000 \
     --trust-remote-code --context-length "$CTX" --max-running-requests "$SEQS" --mem-fraction-static 0.85 --chunked-prefill-size 8192 \
     --no-ple-offload-embedding --qsa-indexer-dtype fp8_e4m3 --linear-attn-prefill-backend flashinfer \

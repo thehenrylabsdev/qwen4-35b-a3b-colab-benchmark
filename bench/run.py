@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--suite")
     ap.add_argument("--tag", default="main")
     ap.add_argument("--temperature", default="0.0")
+    ap.add_argument("--seed", default="0")
     ap.add_argument("--timeout", type=int, default=1800)
     ap.add_argument("--quality", type=int, default=0, metavar="N", help="also score N GSM8K questions on the same server")
     a = ap.parse_args()
@@ -75,7 +76,7 @@ def main():
                     "driver": sh("nvidia-smi --query-gpu=driver_version --format=csv,noheader"), "serve_sh": (REPO / "engines/serve.sh").read_text(),
                     "env": {k: os.environ[k] for k in ("KV", "IDX", "GMU", "CTX", "SEQS", "EXTRA", "NP") if k in os.environ}}
             cmd = [str(ROOT / "client/bin/python"), str(REPO / "bench/client.py"), "--label", cfg, "--out", str(out / f"{cfg}.json"),
-                   "--temperature", a.temperature, "--extra", json.dumps(EXTRA), "--meta", json.dumps(meta)]
+                   "--temperature", a.temperature, "--seed", a.seed, "--extra", json.dumps(EXTRA), "--meta", json.dumps(meta)]
             rc = subprocess.run(cmd + (["--suite", a.suite] if a.suite else [])).returncode
             bad += rc != 0
             if a.quality:

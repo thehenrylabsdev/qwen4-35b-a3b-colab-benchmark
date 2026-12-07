@@ -27,6 +27,7 @@ case "$1" in
     git -C sglang-src fetch -q origin "$SGLANG_COMMIT"; git -C sglang-src checkout -q --detach "$SGLANG_COMMIT"
     uv pip install -q --python sglang/bin/python -e sglang-src/python --prerelease=allow \
       --extra-index-url https://download.pytorch.org/whl/cu130 --index-strategy unsafe-best-match
+    uv pip install -q --python sglang/bin/python ninja  # SGLang compiles kernels at first start
     uv pip install -q --python sglang/bin/python --no-deps "flashinfer-jit-cache==$SGLANG_FLASHINFER" --index-url https://flashinfer.ai/whl/cu130
     freeze sglang ;;
   basalt)  # third-party engine, built from tagged source; its launcher looks for .venv in the source tree
