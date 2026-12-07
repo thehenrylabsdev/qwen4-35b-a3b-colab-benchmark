@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--tag", default="main")
     ap.add_argument("--temperature", default="0.0")
     ap.add_argument("--timeout", type=int, default=1800)
+    ap.add_argument("--quality", type=int, default=0, metavar="N", help="also score N GSM8K questions on the same server")
     a = ap.parse_args()
     gpu = sh("nvidia-smi --query-gpu=name --format=csv,noheader").replace(" ", "_") or "nogpu"
     out = REPO / "results" / "raw" / gpu / a.tag
@@ -77,6 +78,11 @@ def main():
                    "--temperature", a.temperature, "--extra", json.dumps(EXTRA), "--meta", json.dumps(meta)]
             rc = subprocess.run(cmd + (["--suite", a.suite] if a.suite else [])).returncode
             bad += rc != 0
+            if a.quality:
+                with urllib.request.urlopen(URL + "/models", timeout=5) as r:
+                    mid = json.load(r)["data"][0]["id"]
+                bad += subprocess.run([cmd[0], str(REPO / "bench/quality.py"), "--model", mid, "--n", str(a.quality), "--concurrency", os.environ.get("QC", "16"),
+                                       "--out", str(out / f"{cfg}.gsm8k.json"), "--extra", json.dumps(EXTRA)]).returncode != 0
         finally:
             g.on = False
             (out / f"{cfg}.gpu.json").write_text(json.dumps({"cols": ["t", "mem_mib", "power_w", "sm_mhz", "temp_c", "util"], "rows": g.rows}))
