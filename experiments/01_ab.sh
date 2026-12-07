@@ -11,3 +11,7 @@ EXTRA='--short-read 0' r ab-shortread0 basalt-dflash2
 EXTRA='--short-read 16' r ab-shortread16 basalt-dflash2
 # SGLang: FP4 activations for the experts (cookbook: faster long-prompt TTFT)
 EXTRA='--moe-runner-backend flashinfer_cutlass' r ab-cutlass sglang-nvfp4-dflash2
+# llama.cpp: the default memory-maps the n-gram table, so its rows page in from disk and the first prompts are very slow
+EXTRA='--load-mode none' r ab-ram llamacpp-q4-mtp2
+EXTRA='--load-mode none -ot per_layer_token_embd=CUDA0' r ab-gputable llamacpp-q4-mtp2
+EXTRA='--load-mode none -ot per_layer_token_embd=CUDA0 -b 4096 -ub 4096' r ab-gputable-ub4096 llamacpp-q4-mtp2
