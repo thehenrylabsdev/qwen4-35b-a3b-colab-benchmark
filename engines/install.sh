@@ -15,8 +15,9 @@ case "$1" in
     freeze client ;;
   vllm)
     uv venv -q --clear vllm --python 3.12
-    uv pip install -q --python vllm/bin/python "vllm==$VLLM_VERSION" --torch-backend=cu130 \
-      --extra-index-url "https://wheels.vllm.ai/$VLLM_COMMIT" --prerelease=allow
+    uv pip install -q --python vllm/bin/python "vllm==$VLLM_VERSION" --prerelease=allow \
+      --extra-index-url "https://wheels.vllm.ai/$VLLM_COMMIT" \
+      --extra-index-url https://download.pytorch.org/whl/cu130 --index-strategy unsafe-best-match  # torchaudio 2.11.1 is only on PyPI
     freeze vllm ;;
   sglang)  # follows docker/Dockerfile at the pinned commit; setup builds Rust extensions
     command -v protoc >/dev/null || { apt-get update -qq; apt-get install -y -qq protobuf-compiler libnuma-dev >/dev/null; }
