@@ -6,5 +6,5 @@ r ttft-default ''
 r ttft-short16 '--short-read 16'
 r ttft-nocheckpoint '--short-read 16 --prompt-cache 0'
 SEQS=1 r ttft-oneslot '--short-read 16'
-KV=fp16 r ttft-kvfp16 '--short-read 16 --kv fp16'
+KV=fp16 r ttft-kvfp16 '--short-read 16'
 r ttft-default-again ''   # drift check

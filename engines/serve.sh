@@ -17,7 +17,7 @@ sgl_() { # extra args
     --trust-remote-code --context-length "$CTX" --max-running-requests "$SEQS" --mem-fraction-static 0.85 --chunked-prefill-size 8192 \
     --no-ple-offload-embedding --qsa-indexer-dtype fp8_e4m3 --linear-attn-prefill-backend flashinfer \
     --linear-attn-decode-backend flashinfer --mamba-ssm-dtype bfloat16 --reasoning-parser qwen4 "$@" ${EXTRA:-}; }
-bas_() { exec basalt-src/bin/basalt serve "$M/basalt/Qwen4-35B-A3B-NVFP4.basalt" --port 8000 --kv int8 --ple-io ram \
+bas_() { exec basalt-src/bin/basalt serve "$M/basalt/Qwen4-35B-A3B-NVFP4.basalt" --port 8000 --kv "${KV:-int8}" --ple-io ram \
     --max-context "$CTX" --max-running "$SEQS" "$@" ${EXTRA:-}; }
 gguf_() { exec llama-src/build/bin/llama-server -m "$(ls "$M"/gguf/UD-Q4_K_XL/*00001-of*.gguf)" --host 127.0.0.1 --port 8000 -ngl 999 \
     -c "$((CTX * ${NP:-1}))" -np "${NP:-1}" --jinja "$@" ${EXTRA:-}; }
